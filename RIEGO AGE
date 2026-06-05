@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Hidrológica Premium - Agrícola Espino</title>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #1e293b;
+            --card-bg: #151f32;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --border: #24334d;
+            --input-bg: #0b0f19;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            margin: 0; padding: 0;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+        }
+
+        /* login o registro */
+        .auth-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 40px;
+            width: 100%; max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .logo-container {
+            width: 150px; height: 150px;
+            background: #000; border-radius: 50%;
+            margin: 0 auto 20px auto;
+            display: flex; align-items: center; justify-content: center;
+            border: 3px solid var(--primary); overflow: hidden;
+        }
+
+        .logo-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .tabs-auth { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .tab-btn {
+            flex: 1; background: none; border: none; color: var(--text-muted);
+            padding: 10px; cursor: pointer; font-weight: 600; font-size: 14px;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+        /* Dashboard */
+        .dashboard { max-width: 1300px; width: 100%; margin: 0 auto; padding: 30px 15px; display: none; }
+
+        .header-premium {
+            background: linear-gradient(135deg, #1e293b 0%, #0b0f19 100%);
+            border: 1px solid var(--border);
+            padding: 20px 35px; border-radius: 16px; margin-bottom: 25px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 15px; }
+        .header-brand .logo-mini { width: 60px; height: 60px; background: #000; border-radius: 50%; overflow: hidden; border: 2px solid var(--primary); }
+        .header-brand .logo-mini img { width: 100%; height: 100%; object-fit: cover; }
+        .header-title h1 { margin: 0; font-size: 24px; font-weight: 700; }
+        .header-title p { margin: 2px 0 0 0; color: var(--primary); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .grid-layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 25px; }
+        @media (max-width: 1024px) { .grid-layout { grid-template-columns: 1fr; } }
+
+        .card { background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        h2 { font-size: 16px; margin-top: 0; margin-bottom: 20px; border-left: 4px solid var(--primary); padding-left: 10px; text-transform: uppercase; color: #fff; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
+        select, input { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background-color: var(--input-bg); color: var(--text-main); box-sizing: border-box; }
+        select:focus, input:focus { outline: none; border-color: var(--primary); }
+
+        .row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* Simulador Visual de Bulbo e Imagen de Planta */
+        .crop-visual-panel {
+            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--border); border-radius: 12px;
+            padding: 15px; margin-top: 20px; text-align: center; position: relative; overflow: hidden;
+        }
+        .soil-surface { width: 100%; height: 2px; background-color: #854d0e; margin: 20px 0; position: relative; }
+        .visual-plant { font-size: 45px; line-height: 1; transition: transform 0.3s; margin-bottom: -10px; z-index: 2; position: relative; }
+
+        .visual-bulb {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            margin: 0 auto; opacity: 0.75; transition: all 0.5s ease;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        /* Variaciones estructurales del bulbo */
+        .bulb-franco { width: 110px; height: 90px; border-radius: 40% 40% 50% 50%; }
+        .bulb-arenoso { width: 60px; height: 130px; border-radius: 20% 20% 50% 50%; }
+        .bulb-arcilloso { width: 180px; height: 60px; border-radius: 50% 50% 30% 30%; }
+        .bulb-gravedad { width: 100%; height: 100px; border-radius: 0; background: rgba(59, 130, 246, 0.4); }
+
+        /* Tablas */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th { text-align: left; padding: 10px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+        td { padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--danger); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .summary-card { background: #0b0f19; border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-top: 15px; display: flex; justify-content: space-between; }
+        .metric h4 { margin: 0; font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+        .metric p { margin: 4px 0 0 0; font-size: 18px; font-weight: 700; }
+
+        .btn { background-color: var(--primary); color: white; border: none; padding: 12px; font-size: 14px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-whatsapp { background-color: #25d366; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-whatsapp:hover { background-color: #128c7e; }
+
+        .footer-corporate { margin-top: 30px; border-top: 1px solid var(--border); padding-top: 15px; text-align: center; font-size: 12px; color: var(--text-muted); }
+        .social-links { margin-top: 8px; display: flex; justify-content: center; gap: 15px; }
+        .social-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="auth-container" id="auth-panel">
+    <div class="logo-container">
+        <img src="432780456_435998022274390_214799139044282324_n.jpg" alt="Agrícola Espino" onerror="this.src='https://via.placeholder.com/150/000000/FFFFFF?text=AGRÍCOLA+ESPINO'">
+    </div>
+    <h2>Agrícola Espino</h2>
+    <div class="tabs-auth">
+        <button class="tab-btn active" id="tab-login" onclick="setAuthMode('login')">Ingresar</button>
+        <button class="tab-btn" id="tab-register" onclick="setAuthMode('register')">Registrar</button>
+    </div>
+    <div class="form-group">
+        <label>Usuario Técnico:</label>
+        <input type="text" id="auth-user" placeholder="Ej: andy_espino">
+    </div>
+    <div class="form-group">
+        <label>Contraseña:</label>
+        <input type="password" id="auth-pass" placeholder="••••••••">
+    </div>
+    <button class="btn" id="auth-action-btn" onclick="procesarAutenticacion()">Iniciar Sesión</button>
+</div>
+
+<div class="dashboard" id="main-dashboard">
+    <div class="header-premium">
+        <div class="header-brand">
+            <div class="logo-mini">
+                <img src="432780456_435998022274390_214799139044282324_n.jpg" alt="AE" onerror="this.src='https://via.placeholder.com/60/000000/FFFFFF?text=AE'">
+            </div>
+            <div class="header-title">
+                <h1>Agrícola Espino</h1>
+                <p>Plataforma de Ingeniería de Riego y Coeficientes Fenológicos</p>
+            </div>
+        </div>
+        <button style="background:none; border:1px solid var(--border); color:var(--text-muted); padding:6px 12px; border-radius:6px; cursor:pointer;" onclick="location.reload()">Cerrar Sesión</button>
+    </div>
+
+    <div class="grid-layout">
+        <div class="card">
+            <h2>1. Parámetros del Cultivo y Suelo</h2>
+
+            <div class="form-group">
+                <label for="cultivo">Seleccione el Cultivo:</label>
+                <select id="cultivo" onchange="cambioConfiguracion()"></select>
+            </div>
+
+            <div class="row-inputs">
+                <div class="form-group">
+                    <label for="estado">Fase Fenológica:</label>
+                    <select id="estado" onchange="cambioConfiguracion()">
+                        <option value="inicial">Fase Inicial (Ini)</option>
+                        <option value="desarrollo">Fase Desarrollo (Dev)</option>
+                        <option value="media">Fase Media (Mid)</option>
+                        <option value="final">Fase Final (End)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="suelo">Tipo de Suelo:</label>
+                    <select id="suelo" onchange="actualizarGraficoVisual()">
+                        <option value="franco">Franco (Equilibrado)</option>
+                        <option value="arenoso">Arenoso (Infiltración)</option>
+                        <option value="arcilloso">Arcilloso (Retención)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row-inputs">
+                <div class="form-group">
+                    <label for="metodo">Método de Riego:</label>
+                    <select id="metodo" onchange="cambioMetodoRiego()">
+                        <option value="goteo">Riego por Goteo Técnico</option>
+                        <option value="gravedad">Riego por Gravedad / Inundación</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="area">Área del Lote (m²):</label>
+                    <input type="number" id="area" value="10000" oninput="calcularTodo()">
+                </div>
+            </div>
+
+            <h2 style="margin-top:20px;">2. Configuración Hidráulica</h2>
+
+            <div id="panel-goteo">
+                <div class="row-inputs">
+                    <div class="form-group">
+                        <label for="caudal-gotero">Caudal Gotero (L/h):</label>
+                        <input type="number" id="caudal-gotero" value="2.0" step="0.1" oninput="calcularTodo()">
+                    </div>
+                    <div class="form-group">
+                        <label for="dist-plantas">Distancia entre Plantas (m):</label>
+                        <input type="number" id="dist-plantas" value="1.5" step="0.1" oninput="calcularTodo()">
+                    </div>
+                </div>
+                <div class="row-inputs">
+                    <div class="form-group">
+                        <label for="dist-lineas">Distancia entre Líneas (m):</label>
+                        <input type="number" id="dist-lineas" value="3.0" step="0.1" oninput="calcularTodo()">
+                    </div>
+                    <div class="form-group">
+                        <label for="hilos">Líneas de Goteo por Fila:</label>
+                        <input type="number" id="hilos" value="2" min="1" oninput="calcularTodo()">
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-gravedad" style="display:none;">
+                <div class="row-inputs">
+                    <div class="form-group">
+                        <label for="caudal-general">Caudal General de Entrada (L/segundo):</label>
+                        <input type="number" id="caudal-general" value="35" oninput="calcularTodo()">
+                    </div>
+                    <div class="form-group">
+                        <label style="color:var(--text-muted);">Nota de Sistema</label>
+                        <div style="font-size:12px; padding:10px; background:#0b0f19; border-radius:8px; border:1px solid var(--border);">Cálculo directo por volumen y tiempo muerto.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="crop-visual-panel">
+                <label style="position:absolute; top:8px; left:12px; font-size:10px;">Simulador Estructural del Bulbo Subsuperficial</label>
+                <div class="visual-plant" id="visual-plant-icon">🌿</div>
+                <div class="soil-surface"></div>
+                <div class="visual-bulb bulb-franco" id="visual-bulb-shape"></div>
+                <div id="visual-soil-text" style="font-size: 11px; margin-top: 10px; color: var(--primary); font-weight: 600;">Cargando Dinámica...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Bitácora de Campo (Faltas de Riego Semanal)</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:-10px; margin-bottom:15px;">Active la casilla únicamente en los días donde **NO se ejecutó riego** para acumular el déficit hidrológico.</p>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Día Semanal</th>
+                    <th style="text-align:center;">¿Sin Riego?</th>
+                    <th>ETo Evapotranspiración (mm)</th>
+                </tr>
+                </thead>
+                <tbody id="tabla-dias"></tbody>
+            </table>
+
+            <div class="summary-card">
+                <div class="metric">
+                    <h4>Kc Calculado</h4>
+                    <p id="lbl-kc-display" style="color:var(--accent);">0.00</p>
+                </div>
+                <div class="metric">
+                    <h4>Lámina Acumulada</h4>
+                    <p id="lbl-lamina">0.00 mm</p>
+                </div>
+                <div class="metric" style="text-align:right;">
+                    <h4>Volumen Requerido</h4>
+                    <p id="lbl-litros" style="color:var(--secondary);">0 L</p>
+                </div>
+            </div>
+
+            <div class="summary-card" style="background: rgba(16, 185, 129, 0.05); border-color: var(--primary);">
+                <div class="metric" style="width: 100%;">
+                    <h4>Tiempo de Riego Estimado Para Reposición Hidrológica</h4>
+                    <p id="lbl-tiempo-riego" style="color: var(--primary); font-size: 20px; margin-top:5px;">0.00 Horas Totales</p>
+                </div>
+            </div>
+
+            <h2 style="margin-top:25px;">4. Enviar Reporte de Riego</h2>
+            <div class="row-inputs" style="grid-template-columns: 1.2fr 1fr; gap:10px; margin-bottom:10px;">
+                <div class="form-group">
+                    <label for="ws-phone">Número de Teléfono Destinatario:</label>
+                    <input type="text" id="ws-phone" value="51914450843" placeholder="Ej: 51914450843">
+                </div>
+                <div class="form-group">
+                    <label>Acción</label>
+                    <button class="btn btn-whatsapp" onclick="enviarWhatsAppReporte()">
+                        ➔ Enviar por WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-corporate">
+        <p>© 2026 Agrícola Espino - Ica, Perú. Soporte y Consultas Técnicas al +51 914 450 843</p>
+        <div class="social-links">
+            <a href="https://www.facebook.com/agricola.espino?locale=ga_IE" target="_blank">Facebook Oficial</a>
+            <a href="https://www.instagram.com/agricolaespino/" target="_blank">Instagram</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Base completa de todos los cultivos y hortalizas comerciales de exportación de Perú
+    const baseCultivos = {
+        // Frutales
+        arandano: { nombre: "Arándano", icono: "🫐", inicial: 0.40, desarrollo: 0.70, media: 0.95, final: 0.75 },
+        vid: { nombre: "Vid / Uva de Mesa", icono: "🍇", inicial: 0.30, desarrollo: 0.70, media: 0.85, final: 0.65 },
+        palto: { nombre: "Palto Hass", icono: "🥑", inicial: 0.60, desarrollo: 0.75, media: 0.85, final: 0.75 },
+        pecano: { nombre: "Pecano (Ica)", icono: "🌳", inicial: 0.40, desarrollo: 0.75, media: 1.05, final: 0.65 },
+        papaya: { nombre: "Papaya Orgánica", icono: "🥭", inicial: 0.50, desarrollo: 0.80, media: 1.00, final: 0.85 },
+        granado: { nombre: "Granado Wonderful", icono: "🍎", inicial: 0.50, desarrollo: 0.75, media: 0.85, final: 0.60 },
+        mango: { nombre: "Mango Kent", icono: "🥭", inicial: 0.60, desarrollo: 0.75, media: 0.85, final: 0.70 },
+        citricos: { nombre: "Cítricos / Mandarina", icono: "🍊", inicial: 0.70, desarrollo: 0.70, media: 0.75, final: 0.70 },
+        // Hortalizas
+        esparrago: { nombre: "Espárrago (Hortaliza)", icono: "🌱", inicial: 0.30, desarrollo: 0.65, media: 0.95, final: 0.30 },
+        cebolla: { nombre: "Cebolla Amarilla Sweet", icono: "🧅", inicial: 0.50, desarrollo: 0.70, media: 1.05, final: 0.75 },
+        pimiento: { nombre: "Pimiento / Páprika", icono: "🫑", inicial: 0.40, desarrollo: 0.70, media: 1.05, final: 0.85 },
+        ajo: { nombre: "Ajo Barranquino", icono: "🧄", inicial: 0.50, desarrollo: 0.70, media: 1.00, final: 0.70 },
+        alcachofa: { nombre: "Alcachofa", icono: "🥬", inicial: 0.50, desarrollo: 0.80, media: 1.00, final: 0.85 },
+        tomate: { nombre: "Tomate de Industria", icono: "🍅", inicial: 0.60, desarrollo: 0.85, media: 1.15, final: 0.80 },
+        brocoli: { nombre: "Brócoli", icono: "🥦", inicial: 0.50, desarrollo: 0.80, media: 1.05, final: 0.95 }
+    };
+
+    const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+    const defaultETo = [4.5, 4.8, 5.0, 5.2, 4.9, 4.6, 4.3];
+
+    let authMode = 'login';
+    let kcGlobal = 0, laminaGlobal = 0, litrosGlobal = 0, horasCalculadas = 0;
+
+    // Poblar selector de cultivos
+    function cargarSelectCultivos() {
+        const select = document.getElementById('cultivo');
+        select.innerHTML = "";
+        for (let key in baseCultivos) {
+            let opt = document.createElement('option');
+            opt.value = key;
+            opt.innerText = `${baseCultivos[key].icono} ${baseCultivos[key].nombre}`;
+            select.appendChild(opt);
+        }
+    }
+
+    function setAuthMode(mode) {
+        authMode = mode;
+        document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+        document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+        document.getElementById('auth-action-btn').innerText = mode === 'login' ? 'Iniciar Sesión' : 'Registrar Nuevo Técnico';
+    }
+
+    function procesarAutenticacion() {
+        const u = document.getElementById('auth-user').value.trim();
+        const p = document.getElementById('auth-pass').value.trim();
+        if(!u || !p) return alert("Ingrese datos válidos.");
+
+        let db = JSON.parse(localStorage.getItem('db_espino')) || {"admin": "1234"};
+
+        if (authMode === 'register') {
+            if(db[u]) return alert("El usuario ya existe.");
+            db[u] = p;
+            localStorage.setItem('db_espino', JSON.stringify(db));
+            alert("Registrado correctamente.");
+            setAuthMode('login');
+        } else {
+            if(db[u] && db[u] === p) {
+                document.getElementById('auth-panel').style.display = 'none';
+                document.getElementById('main-dashboard').style.display = 'block';
+                inicializarEstructuras();
+            } else {
+                alert("Credenciales incorrectas.");
+            }
+        }
+    }
+
+    function inicializarEstructuras() {
+        cargarSelectCultivos();
+
+        const tbody = document.getElementById('tabla-dias');
+        tbody.innerHTML = "";
+        diasSemana.forEach((dia, index) => {
+            let chk = index < 3 ? "checked" : ""; // 3 dias acumulados por defecto
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-weight: 600;">${dia}</td>
+                    <td style="text-align: center;">
+                        <label class="switch">
+                            <input type="checkbox" class="no-riego" ${chk} onchange="calcularTodo()">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                    <td><input type="number" class="eto-val" value="${defaultETo[index]}" step="0.1" oninput="calcularTodo()"></td>
+                </tr>
+            `;
+        });
+
+        cambioConfiguracion();
+    }
+
+    function cambioMetodoRiego() {
+        const m = document.getElementById('metodo').value;
+        document.getElementById('panel-goteo').style.display = m === 'goteo' ? 'block' : 'none';
+        document.getElementById('panel-gravedad').style.display = m === 'gravedad' ? 'block' : 'none';
+        actualizarGraficoVisual();
+        calcularTodo();
+    }
+
+    function cambioConfiguracion() {
+        const cKey = document.getElementById('cultivo').value;
+        const est = document.getElementById('estado').value;
+
+        kcGlobal = baseCultivos[cKey][est];
+        document.getElementById('lbl-kc-display').innerText = kcGlobal.toFixed(2);
+        document.getElementById('lbl-cultivo-activo').innerText = `${baseCultivos[cKey].nombre} (${est})`;
+        document.getElementById('visual-plant-icon').innerText = baseCultivos[cKey].icono;
+
+        actualizarGraficoVisual();
+        calcularTodo();
+    }
+
+    function actualizarGraficoVisual() {
+        const metodo = document.getElementById('metodo').value;
+        const suelo = document.getElementById('suelo').value;
+        const bulb = document.getElementById('visual-bulb-shape');
+        const txt = document.getElementById('visual-soil-text');
+
+        bulb.className = "visual-bulb";
+
+        if (metodo === 'gravedad') {
+            bulb.classList.add('bulb-gravedad');
+            txt.innerText = "Suelo saturado por gravedad (Inundación completa uniforme)";
+        } else {
+            if(suelo === 'arenoso') {
+                bulb.classList.add('bulb-arenoso');
+                txt.innerText = "Suelo Arenoso: Movimiento vertical rápido. Bulbo estrecho.";
+            } else if(suelo === 'arcilloso') {
+                bulb.classList.add('bulb-arcilloso');
+                txt.innerText = "Suelo Arcilloso: Movimiento horizontal amplio. Bulbo playo.";
+            } else {
+                bulb.classList.add('bulb-franco');
+                txt.innerText = "Suelo Franco: Distribución óptima ideal para raíces.";
+            }
+        }
+    }
+
+    function calcularTodo() {
+        const area = parseFloat(document.getElementById('area').value) || 0;
+        const metodo = document.getElementById('metodo').value;
+        const chks = document.querySelectorAll('.no-riego');
+        const etos = document.querySelectorAll('.eto-val');
+
+        laminaGlobal = 0;
+        chks.forEach((cb, i) => {
+            if(cb.checked) {
+                let eto = parseFloat(etos[i].value) || 0;
+                laminaGlobal += (eto * kcGlobal);
+            }
+        });
+
+        litrosGlobal = laminaGlobal * area;
+        document.getElementById('lbl-lamina').innerText = `${laminaGlobal.toFixed(2)} mm`;
+        document.getElementById('lbl-litros').innerText = `${Math.round(litrosGlobal).toLocaleString('es-PE')} L`;
+
+        const lblTiempo = document.getElementById('lbl-tiempo-riego');
+
+        if(metodo === 'goteo') {
+            const qg = parseFloat(document.getElementById('caudal-gotero').value) || 1;
+            const dp = parseFloat(document.getElementById('dist-plantas').value) || 1;
+            const dl = parseFloat(document.getElementById('dist-lineas').value) || 1;
+            const hilos = parseFloat(document.getElementById('hilos').value) || 1;
+
+            // Precipitación horaria del sistema (mm/hora) = (Caudal gotero * hilos) / (dist_plantas * dist_lineas)
+            let precipitacionSistema = (qg * hilos) / (dp * dl);
+            horasCalculadas = precipitacionSistema > 0 ? (laminaGlobal / precipitacionSistema) : 0;
+
+            lblTiempo.innerText = `${horasCalculadas.toFixed(2)} Horas de Riego Estimadas`;
+        } else {
+            const qGeneral = parseFloat(document.getElementById('caudal-general').value) || 1; // L/s
+            // Tiempo = Volumen (L) / Caudal (L/s) -> convertido a horas
+            let segundosTotales = litrosGlobal / qGeneral;
+            horasCalculadas = segundosTotales / 3600;
+
+            lblTiempo.innerText = `${horasCalculadas.toFixed(2)} Horas de Apertura de Compuerta`;
+        }
+    }
+
+    function enviarWhatsAppReporte() {
+        const telefono = document.getElementById('ws-phone').value.trim();
+        if(!telefono) return alert("Por favor, ingrese un número de teléfono.");
+
+        const cultivoTxt = document.getElementById('lbl-cultivo-activo').innerText;
+        const metodo = document.getElementById('metodo').value.toUpperCase();
+        const chks = document.querySelectorAll('.no-riego');
+        let diasSinRiego = [];
+        chks.forEach((cb, i) => { if(cb.checked) diasSinRiego.push(diasSemana[i]); });
+
+        const msg = encodeURIComponent(
+            `🌿 *AGRÍCOLA ESPINO - REPORTE TÉCNICO* 🌿\n\n` +
+            `📋 *Cultivo:* ${cultivoTxt}\n` +
+            `⚙️ *Método:* ${metodo}\n` +
+            `🗓️ *Días Acumulados:* ${diasSinRiego.join(', ') || 'Ninguno'}\n` +
+            `📊 *Lámina de Déficit:* ${laminaGlobal.toFixed(2)} mm\n` +
+            `🚰 *Volumen Total:* ${Math.round(litrosGlobal).toLocaleString('es-PE')} Litros\n` +
+            `⏱️ *Tiempo Estimado de Riego:* ${horasCalculadas.toFixed(2)} Horas\n\n` +
+            `_Cálculo Hidrológico Automatizado (FAO-56)_`
+        );
+
+        window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${msg}`, '_blank');
+    }
+</script>
+</body>
+</html>
